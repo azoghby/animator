@@ -1,0 +1,236 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* An editor diagnostic, styled as a small note on the drawing surface. */
+.drawing-error {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  right: 24px;
+  max-width: 520px;
+  max-height: calc(100% - 80px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid #9d7855;
+  border-radius: 4px;
+  background: #29231e;
+  color: #f1dfc5;
+}
+.error-eyebrow {
+  margin-bottom: 8px;
+  color: #e7b77d;
+  font: 12px ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.drawing-error h2 { font: 22px Georgia, serif; }
+.error-detail {
+  margin: 14px 0;
+  font: 13px/1.6 ui-monospace, "SF Mono", Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.error-hint { color: #c9bba8; font-size: 13px; line-height: 1.5; }
+
+@media (max-width: 640px) {
+  .app { flex-direction: column; height: 100dvh; }
+  .code-col { width: 100%; min-width: 0; max-width: none; height: 50%; }
+  .drawing-error { bottom: 12px; left: 12px; right: 12px; padding: 14px; }
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* A compact instrument strip keeps controls separate from the drawing. */
+.drawing-col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.control-panel { display: flex; flex-wrap: wrap; gap: 24px; padding: 18px 24px; background: #141422; border-top: 1px solid #3a3a5e; }
+.control-strip { flex: 1 1 180px; min-width: 0; }
+.control-label { display: flex; justify-content: space-between; align-items: baseline; color: #e8d8b0; font: 17px Georgia, serif; }
+.control-value { font: 14px ui-monospace, monospace; font-variant-numeric: tabular-nums; color: #89ddff; }
+.range { --accent: #89ddff; appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 32px; background: transparent; cursor: ew-resize; touch-action: pan-y; }
+.range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #3a3a50; }
+.shape-range::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--accent) var(--fill), #3a3a50 var(--fill)); }
+.range::-moz-range-track { height: 6px; border-radius: 3px; background: #3a3a50; }
+.shape-range::-moz-range-progress { height: 6px; background: var(--accent); }
+.speed-range { --accent: #e7b77d; background: linear-gradient(#e7b77d, #e7b77d) center / 2px 16px no-repeat; }
+.range::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 18px; height: 24px; margin-top: -9px; border: 3px solid #141422; border-radius: 4px; background: var(--accent); box-shadow: 0 0 0 1px var(--accent); transition: box-shadow .12s; }
+.range::-moz-range-thumb { width: 12px; height: 18px; border: 3px solid #141422; border-radius: 4px; background: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.range:active::-webkit-slider-thumb { box-shadow: 0 0 0 4px #89ddff33; }
+.range:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.control-scale { display: flex; justify-content: space-between; color: #adaebf; font: 11px ui-monospace, monospace; }
+.speed-range + .control-scale span { color: #e7b77d; }
+@media (max-width: 640px) { .control-panel { padding: 12px 16px; gap: 12px; } .control-strip { flex-basis: 120px; } }
+@media (prefers-reduced-motion: reduce) { .range::-webkit-slider-thumb { transition: none; } }
+.library-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 24px; background: #141422; border-bottom: 1px solid #3a3a5e; }
+.library-bar label { font: 17px Georgia, serif; color: #e8d8b0; }
+.library-bar select { min-width: 100px; max-width: 100%; flex: 1; padding: 7px 10px; border: 1px solid #555576; border-radius: 4px; color: #d4c5a0; background: #202033; font: inherit; }
+.library-notice { flex-basis: 100%; color: #adaebf; font-size: 12px; overflow-wrap: anywhere; }
+.library-bar :focus-visible { outline: 2px solid #89ddff; outline-offset: 3px; }
+.sky-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px 24px; background: #101a29; border-top: 1px solid #324659; }
+.sky-controls label { color: #cad8e8; margin-right: 10px; font-size: 13px; }
+.sky-controls select { background: #182739; color: #d4e5f5; padding: 6px 10px; border: 1px solid #506982; border-radius: 4px; }
+.sky-controls p { color: #adbed1; font-size: 12px; line-height: 1.5; flex-basis: 100%; }
+.sky-controls :focus-visible { outline: 2px solid #89ddff; outline-offset: 3px; }
+.canvas { touch-action: pan-y; }
+@media(max-width: 640px) { .sky-controls { padding: 8px 16px; } .sky-controls p { display: none; } }
+.new-drawing-form { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 0; border-top: 1px solid #3a3a5e; }
+.new-drawing-form input { flex: 1; min-width: 100px; padding: 8px; background: #0d1523; color: #e8d8b0; border: 1px solid #64748b; border-radius: 4px; font: inherit; }
